@@ -1,0 +1,55 @@
+
+services:
+  axonserver:
+    image: axoniq/axonserver:latest
+    container_name: axonserver
+    environment:
+      AXONIQ_AXONSERVER_STANDALONE: "true"
+    ports:
+      - "8024:8024"
+      - "8124:8124"
+    volumes:
+      - axon_data:/axonserver/data
+      - axon_events:/axonserver/events
+    networks:
+      - accounts-net
+
+  postgres:
+    image: postgres:latest
+    container_name: postgres
+    environment:
+      POSTGRES_DB: accounts_db
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: "1234"
+    volumes:
+      - accounts_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - accounts-net
+
+  pgadmin4:
+    image: dpage/pgadmin4
+    container_name: pgadmin4
+    restart: always
+    ports:
+      - "8088:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: med@gmail.com
+      PGADMIN_DEFAULT_PASSWORD: azer
+    volumes:
+      - accounts_pgadmin_data:/var/lib/pgadmin
+    networks:
+      - accounts-net
+    depends_on:
+      - postgres
+
+volumes:
+  axon_data:
+  axon_events:
+  accounts_data:
+  accounts_pgadmin_data:
+
+networks:
+  accounts-net:
+    driver: bridge
